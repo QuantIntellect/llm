@@ -1695,6 +1695,19 @@ class TestResponseReply:
             llm.user("q2"),
         ]
 
+    def test_reply_reuses_explicit_key(self, mock_key_model):
+        r1 = mock_key_model.prompt("q1", key="explicit")
+        assert r1.text() == "key: explicit"
+        assert r1.reply("q2").text() == "key: explicit"
+        assert r1.reply("q3", key="override").text() == "key: override"
+
+    @pytest.mark.asyncio
+    async def test_async_reply_reuses_explicit_key(self, mock_async_key_model):
+        r1 = mock_async_key_model.prompt("q1", key="explicit")
+        assert await r1.text() == "async, key: explicit"
+        r2 = await r1.reply("q2")
+        assert await r2.text() == "async, key: explicit"
+
     def test_reply_chains(self, mock_model):
         mock_model.enqueue(["a1"])
         mock_model.enqueue(["a2"])

@@ -1863,6 +1863,10 @@ class Response(_BaseResponse):
         # (mirrors Conversation.prompt's `tools or self.tools` rule).
         if "tools" not in kwargs and self.prompt.tools:
             kwargs["tools"] = self.prompt.tools
+        # Reuse an explicit key= so the next turn authenticates the same
+        # way this one did, as each response in a chain() does.
+        if "key" not in kwargs and self._key is not None:
+            kwargs["key"] = self._key
         if tool_results is None and self._tool_calls:
             tool_results = self.execute_tool_calls(
                 before_call=cast(BeforeCallSync | None, self.before_call),
@@ -2253,6 +2257,8 @@ class AsyncResponse(_BaseResponse):
             )
         if "tools" not in kwargs and self.prompt.tools:
             kwargs["tools"] = self.prompt.tools
+        if "key" not in kwargs and self._key is not None:
+            kwargs["key"] = self._key
         if tool_results is None and self._tool_calls:
             tool_results = await self.execute_tool_calls(
                 before_call=self.before_call,
